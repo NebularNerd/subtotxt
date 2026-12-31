@@ -452,7 +452,7 @@ def do_ass():
                 fv = line.split(": ")[1].strip()
         print(f"SSA Version: {fv}" if fv != "" else "No version found, assuming v1.0")
         original.seek(0)
-        d = {}
+        dialogues = []
         for line in original:
             # Example Dialog line v1.0:
             # Dialogue: Marked=0,0:01:16.0,0:01:23.4,White Text,Usagi,0000,0000,0000,Pretty Soldier Sailor Moon
@@ -473,12 +473,10 @@ def do_ass():
                 nom = x[0][1]  # Character speaking
                 txt = x[0][2]  # Text
                 text = txt if (sub.no_names or nom == "") else f"{nom}: {txt}"
-                d.update({stc: {"dialog": text}})
-        for t in (
-            [v["dialog"] for k, v in sorted(d.items())]
-            if not sub.nosrt
-            else [v["dialog"] for v in d.values()]
-        ):
+                dialogues.append((stc, text))
+        if not sub.nosrt:
+            dialogues.sort(key=lambda entry: entry[0])
+        for _, t in dialogues:
             process_line(
                 t.replace(r"\n", " ").replace(r"\N", " ")
             )  # Fixes odd newline in .ass
